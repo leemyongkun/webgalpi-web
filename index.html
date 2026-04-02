@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WEBGALPI - Highlight & Clip the Web</title>
+  <meta name="description" content="Highlight, bookmark, and organize web content with one click. A Chrome extension that adds bookmarks to the web.">
+  <link rel="canonical" href="https://webgalpi.whale-lab.com">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #0f0f0f;
+      --paper: #faf9f6;
+      --cream: #f3f1eb;
+      --highlight-yellow: #ffe066;
+      --highlight-green: #a8edbb;
+      --highlight-blue: #a0d4f7;
+      --highlight-pink: #f7b7d2;
+      --highlight-orange: #ffcb8e;
+      --accent: #e85d2a;
+      --muted: #8a8780;
+      --border: #e0ded8;
+      --radius: 14px;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: "DM Sans", sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ========== NOISE TEXTURE OVERLAY ========== */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.025;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 256px 256px;
+    }
+
+    a { color: inherit; }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 clamp(20px, 5vw, 60px);
+    }
+
+    /* ========== NAV ========== */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 18px 0;
+      background: rgba(250, 249, 246, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.3s;
+    }
+
+    nav.scrolled {
+      border-bottom-color: var(--border);
+    }
+
+    nav .container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      font-family: "Instrument Serif", serif;
+      font-size: 1.5rem;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--highlight-yellow);
+      box-shadow: 0 0 0 3px rgba(255, 224, 102, 0.3);
+      display: inline-block;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--muted);
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--ink); }
+
+    .btn-chrome {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 22px;
+      background: var(--ink);
+      color: var(--paper);
+      border-radius: 100px;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn-chrome:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 24px rgba(15, 15, 15, 0.18);
+    }
+
+    .btn-chrome svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    /* ========== HERO ========== */
+    .hero {
+      padding-top: clamp(140px, 18vh, 200px);
+      padding-bottom: clamp(60px, 10vh, 120px);
+      text-align: center;
+      position: relative;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 32px;
+      animation: fadeUp 0.8s ease both;
+    }
+
+    .hero-badge .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: pulse 2s ease infinite;
+    }
+
+    .hero h1 {
+      font-family: "Instrument Serif", serif;
+      font-weight: 400;
+      font-size: clamp(2.8rem, 7vw, 5.2rem);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      max-width: 800px;
+      margin: 0 auto 28px;
+      animation: fadeUp 0.8s ease 0.1s both;
+    }
+
+    .hero h1 .highlight-word {
+      position: relative;
+      display: inline;
+      white-space: nowrap;
+    }
+
+    .hero h1 .highlight-word::after {
+      content: "";
+      position: absolute;
+      left: -4px;
+      right: -4px;
+      bottom: 4px;
+      height: 0.32em;
+      background: var(--highlight-yellow);
+      border-radius: 4px;
+      z-index: -1;
+      transform: skewX(-2deg);
+    }
+
+    .hero p {
+      font-size: clamp(1.05rem, 2vw, 1.25rem);
+      color: var(--muted);
+      max-width: 520px;
+      margin: 0 auto 40px;
+      line-height: 1.7;
+      animation: fadeUp 0.8s ease 0.2s both;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      animation: fadeUp 0.8s ease 0.3s both;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 32px;
+      background: var(--ink);
+      color: var(--paper);
+      border-radius: 100px;
+      text-decoration: none;
+      font-size: 1rem;
+      font-weight: 500;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(15, 15, 15, 0.2);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 28px;
+      background: transparent;
+      color: var(--ink);
+      border: 1.5px solid var(--border);
+      border-radius: 100px;
+      text-decoration: none;
+      font-size: 1rem;
+      font-weight: 500;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--ink);
+      background: var(--cream);
+    }
+
+    /* ========== FLOATING HIGHLIGHTS DECORATION ========== */
+    .hero-decoration {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .float-hl {
+      position: absolute;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      opacity: 0;
+      animation: floatIn 1s ease forwards;
+      white-space: nowrap;
+    }
+
+    .float-hl:nth-child(1) {
+      background: var(--highlight-yellow);
+      top: 22%;
+      left: 8%;
+      transform: rotate(-3deg);
+      animation-delay: 0.6s;
+    }
+
+    .float-hl:nth-child(2) {
+      background: var(--highlight-green);
+      top: 35%;
+      right: 7%;
+      transform: rotate(2deg);
+      animation-delay: 0.9s;
+    }
+
+    .float-hl:nth-child(3) {
+      background: var(--highlight-blue);
+      bottom: 28%;
+      left: 5%;
+      transform: rotate(1deg);
+      animation-delay: 1.2s;
+    }
+
+    .float-hl:nth-child(4) {
+      background: var(--highlight-pink);
+      bottom: 20%;
+      right: 10%;
+      transform: rotate(-2deg);
+      animation-delay: 1.5s;
+    }
+
+    /* ========== MOCKUP SECTION ========== */
+    .mockup-section {
+      padding: 0 0 clamp(60px, 10vh, 120px);
+      animation: fadeUp 0.8s ease 0.5s both;
+    }
+
+    .mockup-frame {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 24px 80px rgba(15, 15, 15, 0.06), 0 2px 8px rgba(15, 15, 15, 0.04);
+    }
+
+    .mockup-topbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 20px;
+      background: rgba(255, 255, 255, 0.6);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .mockup-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--border);
+    }
+
+    .mockup-url {
+      flex: 1;
+      margin-left: 12px;
+      padding: 6px 14px;
+      background: var(--cream);
+      border-radius: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .mockup-body {
+      position: relative;
+      padding: 40px;
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .mockup-line {
+      height: 14px;
+      background: rgba(0,0,0,0.05);
+      border-radius: 7px;
+    }
+
+    .mockup-line:nth-child(1) { width: 70%; }
+    .mockup-line:nth-child(2) { width: 90%; }
+    .mockup-line:nth-child(3) { width: 55%; }
+    .mockup-line:nth-child(4) { width: 85%; }
+    .mockup-line:nth-child(5) { width: 65%; }
+    .mockup-line:nth-child(6) { width: 75%; }
+    .mockup-line:nth-child(7) { width: 40%; }
+    .mockup-line:nth-child(8) { width: 80%; }
+
+    .mockup-hl-demo {
+      position: absolute;
+      top: 72px;
+      left: 40px;
+      right: 200px;
+      height: 14px;
+      background: var(--highlight-yellow);
+      border-radius: 4px;
+      opacity: 0;
+      animation: highlightSweep 3s ease 1.5s infinite;
+    }
+
+    .mockup-hl-demo:nth-of-type(2) {
+      top: 136px;
+      right: 280px;
+      background: var(--highlight-green);
+      animation-delay: 2.5s;
+    }
+
+    .mockup-palette {
+      position: absolute;
+      top: 48px;
+      right: 32px;
+      display: flex;
+      gap: 6px;
+      padding: 8px 12px;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      opacity: 0;
+      animation: fadeScale 0.5s ease 2s both;
+    }
+
+    .palette-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      cursor: default;
+    }
+
+    /* placeholder for screenshots */
+    .screenshot-slot {
+      width: 100%;
+      min-height: 340px;
+      display: none; /* shown when img is added */
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .screenshot-slot img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* ========== FEATURES ========== */
+    .features {
+      padding: clamp(60px, 10vh, 120px) 0;
+    }
+
+    .section-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-family: "Instrument Serif", serif;
+      font-weight: 400;
+      font-size: clamp(2rem, 4.5vw, 3.2rem);
+      letter-spacing: -0.025em;
+      line-height: 1.12;
+      margin-bottom: 56px;
+      max-width: 600px;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+    }
+
+    .feature-card {
+      padding: 36px 32px;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: transform 0.25s, box-shadow 0.25s;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 48px rgba(15, 15, 15, 0.06);
+    }
+
+    .feature-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      font-size: 1.3rem;
+    }
+
+    .feature-icon.yellow { background: var(--highlight-yellow); }
+    .feature-icon.green { background: var(--highlight-green); }
+    .feature-icon.blue { background: var(--highlight-blue); }
+    .feature-icon.pink { background: var(--highlight-pink); }
+    .feature-icon.orange { background: var(--highlight-orange); }
+    .feature-icon.cream { background: var(--cream); }
+
+    .feature-card h3 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+      letter-spacing: -0.01em;
+    }
+
+    .feature-card p {
+      font-size: 0.92rem;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    /* ========== HOW IT WORKS ========== */
+    .how-it-works {
+      padding: clamp(60px, 10vh, 120px) 0;
+      background: var(--cream);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 48px;
+      margin-top: 56px;
+    }
+
+    .step {
+      text-align: center;
+    }
+
+    .step-number {
+      font-family: "Instrument Serif", serif;
+      font-size: 3.5rem;
+      line-height: 1;
+      color: var(--border);
+      margin-bottom: 20px;
+      transition: color 0.3s;
+    }
+
+    .step:hover .step-number {
+      color: var(--accent);
+    }
+
+    .step-visual {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .step-visual-inner {
+      padding: 20px;
+      text-align: left;
+      width: 100%;
+    }
+
+    .step-fake-text {
+      height: 8px;
+      background: rgba(0,0,0,0.06);
+      border-radius: 4px;
+      margin-bottom: 8px;
+    }
+
+    .step-fake-text:nth-child(1) { width: 80%; }
+    .step-fake-text:nth-child(2) { width: 60%; }
+    .step-fake-text:nth-child(3) { width: 90%; }
+    .step-fake-text:nth-child(4) { width: 50%; }
+
+    .step-fake-hl {
+      height: 8px;
+      background: var(--highlight-yellow);
+      border-radius: 4px;
+      margin-bottom: 8px;
+      width: 70%;
+    }
+
+    .step-fake-card {
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 8px;
+    }
+
+    .step-fake-card-title {
+      height: 8px;
+      width: 50%;
+      background: var(--ink);
+      border-radius: 4px;
+      margin-bottom: 6px;
+      opacity: 0.2;
+    }
+
+    .step-fake-card-desc {
+      height: 6px;
+      width: 80%;
+      background: rgba(0,0,0,0.06);
+      border-radius: 3px;
+    }
+
+    .step h3 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .step p {
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.65;
+      max-width: 280px;
+      margin: 0 auto;
+    }
+
+    /* ========== CTA ========== */
+    .cta {
+      padding: clamp(80px, 14vh, 160px) 0;
+      text-align: center;
+    }
+
+    .cta h2 {
+      font-family: "Instrument Serif", serif;
+      font-weight: 400;
+      font-size: clamp(2.2rem, 5vw, 3.6rem);
+      letter-spacing: -0.025em;
+      margin-bottom: 20px;
+      line-height: 1.12;
+    }
+
+    .cta p {
+      color: var(--muted);
+      font-size: 1.1rem;
+      margin-bottom: 36px;
+    }
+
+    .cta-colors {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 48px;
+    }
+
+    .cta-color-bar {
+      width: 48px;
+      height: 6px;
+      border-radius: 3px;
+    }
+
+    /* ========== FOOTER ========== */
+    footer {
+      padding: 40px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    footer .container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .footer-left {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 24px;
+      list-style: none;
+    }
+
+    .footer-links a {
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .footer-links a:hover { color: var(--ink); }
+
+    /* ========== ANIMATIONS ========== */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes floatIn {
+      from { opacity: 0; transform: translateY(16px) rotate(0deg); }
+      to { opacity: 0.6; }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    @keyframes highlightSweep {
+      0% { opacity: 0; width: 0; }
+      15% { opacity: 0.7; }
+      30% { opacity: 0.7; width: 60%; }
+      60% { opacity: 0.7; }
+      80% { opacity: 0; }
+      100% { opacity: 0; }
+    }
+
+    @keyframes fadeScale {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* ========== SCROLL REVEAL ========== */
+    .reveal {
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ========== RESPONSIVE ========== */
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+
+      .steps {
+        grid-template-columns: 1fr;
+        gap: 40px;
+      }
+
+      .float-hl { display: none; }
+
+      .mockup-body { padding: 24px; min-height: 240px; }
+
+      .features-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .hero-actions { flex-direction: column; }
+      .btn-primary, .btn-secondary { width: 100%; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav id="nav">
+    <div class="container">
+      <a href="/" class="logo">
+        <span class="logo-dot"></span>
+        WEBGALPI
+      </a>
+      <ul class="nav-links">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#how-it-works">How it works</a></li>
+        <li><a href="privacy.html">Privacy</a></li>
+      </ul>
+      <a href="https://chromewebstore.google.com" class="btn-chrome" id="install-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z"/>
+          <circle cx="12" cy="12" r="4"/>
+          <line x1="21.17" y1="8" x2="12" y2="8"/>
+          <line x1="3.95" y1="6.06" x2="8.54" y2="14"/>
+          <line x1="10.88" y1="21.94" x2="15.46" y2="14"/>
+        </svg>
+        Add to Chrome
+      </a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-decoration">
+      <span class="float-hl">important concept</span>
+      <span class="float-hl">key insight</span>
+      <span class="float-hl">remember this</span>
+      <span class="float-hl">great quote</span>
+    </div>
+    <div class="container">
+      <div class="hero-badge">
+        <span class="dot"></span>
+        Chrome Extension &middot; Free
+      </div>
+      <h1>
+        <span class="highlight-word">Highlight</span> the web,<br>
+        remember everything
+      </h1>
+      <p>
+        Select text on any webpage, highlight it with one click, and revisit your curated collection anytime from the dashboard.
+      </p>
+      <div class="hero-actions">
+        <a href="https://chromewebstore.google.com" class="btn-primary">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+          Install for free
+        </a>
+        <a href="#features" class="btn-secondary">
+          Learn more
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- BROWSER MOCKUP -->
+  <section class="mockup-section">
+    <div class="container">
+      <div class="mockup-frame">
+        <div class="mockup-topbar">
+          <span class="mockup-dot"></span>
+          <span class="mockup-dot"></span>
+          <span class="mockup-dot"></span>
+          <span class="mockup-url">example.com/article/how-to-learn-effectively</span>
+        </div>
+        <div class="mockup-body">
+          <div class="mockup-line"></div>
+          <div class="mockup-line"></div>
+          <div class="mockup-line"></div>
+          <div class="mockup-line"></div>
+          <div class="mockup-line"></div>
+          <div class="mockup-line"></div>
+          <div class="mockup-line"></div>
+          <div class="mockup-line"></div>
+          <div class="mockup-hl-demo"></div>
+          <div class="mockup-hl-demo"></div>
+          <div class="mockup-palette">
+            <span class="palette-dot" style="background:var(--highlight-yellow)"></span>
+            <span class="palette-dot" style="background:var(--highlight-green)"></span>
+            <span class="palette-dot" style="background:var(--highlight-blue)"></span>
+            <span class="palette-dot" style="background:var(--highlight-pink)"></span>
+            <span class="palette-dot" style="background:var(--highlight-orange)"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features" id="features">
+    <div class="container">
+      <div class="reveal">
+        <p class="section-label">Features</p>
+        <h2 class="section-title">Everything you need to capture and organize the web</h2>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card reveal">
+          <div class="feature-icon yellow">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg>
+          </div>
+          <h3>Multi-color highlighting</h3>
+          <p>Choose from five vibrant colors to categorize and organize your highlights with a single click.</p>
+        </div>
+        <div class="feature-card reveal">
+          <div class="feature-icon green">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          </div>
+          <h3>Dashboard overview</h3>
+          <p>All your highlights and bookmarked sites in one clean dashboard. Search, filter, and revisit your collection.</p>
+        </div>
+        <div class="feature-card reveal">
+          <div class="feature-icon blue">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </div>
+          <h3>Memo notes</h3>
+          <p>Attach personal notes to any highlight. Add context, thoughts, or reminders for your future self.</p>
+        </div>
+        <div class="feature-card reveal">
+          <div class="feature-icon pink">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </div>
+          <h3>Favorites</h3>
+          <p>Star your most important highlights and sites for quick access. Your go-to content, always within reach.</p>
+        </div>
+        <div class="feature-card reveal">
+          <div class="feature-icon orange">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          </div>
+          <h3>Smart context matching</h3>
+          <p>Highlights are restored to the exact position on the page using intelligent context-based text matching.</p>
+        </div>
+        <div class="feature-card reveal">
+          <div class="feature-icon cream">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          </div>
+          <h3>Works everywhere</h3>
+          <p>Compatible with virtually any website including SPAs. Highlights persist across page reloads and navigations.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="how-it-works" id="how-it-works">
+    <div class="container">
+      <div class="reveal" style="text-align:center;">
+        <p class="section-label">How it works</p>
+        <h2 class="section-title" style="margin:0 auto 0;">Three simple steps</h2>
+      </div>
+      <div class="steps">
+        <div class="step reveal">
+          <div class="step-visual">
+            <div class="step-visual-inner">
+              <div class="step-fake-text"></div>
+              <div class="step-fake-hl"></div>
+              <div class="step-fake-text" style="width:45%"></div>
+              <div class="step-fake-text"></div>
+            </div>
+          </div>
+          <div class="step-number">01</div>
+          <h3>Select & highlight</h3>
+          <p>Drag over any text on a webpage and pick a color. Done.</p>
+        </div>
+        <div class="step reveal">
+          <div class="step-visual">
+            <div class="step-visual-inner">
+              <div class="step-fake-card">
+                <div class="step-fake-card-title"></div>
+                <div class="step-fake-card-desc"></div>
+              </div>
+              <div class="step-fake-card" style="margin-top:8px">
+                <div class="step-fake-card-title" style="width:40%"></div>
+                <div class="step-fake-card-desc" style="width:65%"></div>
+              </div>
+              <div class="step-fake-card" style="margin-top:8px">
+                <div class="step-fake-card-title" style="width:55%"></div>
+                <div class="step-fake-card-desc" style="width:70%"></div>
+              </div>
+            </div>
+          </div>
+          <div class="step-number">02</div>
+          <h3>Organize & review</h3>
+          <p>Browse your dashboard to see all highlights grouped by site.</p>
+        </div>
+        <div class="step reveal">
+          <div class="step-visual">
+            <div class="step-visual-inner" style="text-align:center; display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%;">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:12px"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+              <div class="step-fake-text" style="width:60%; margin:0 auto 6px"></div>
+              <div class="step-fake-text" style="width:40%; margin:0 auto"></div>
+            </div>
+          </div>
+          <div class="step-number">03</div>
+          <h3>Revisit anytime</h3>
+          <p>Open any bookmarked page and your highlights are right where you left them.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta">
+    <div class="container reveal">
+      <div class="cta-colors">
+        <span class="cta-color-bar" style="background:var(--highlight-yellow)"></span>
+        <span class="cta-color-bar" style="background:var(--highlight-green)"></span>
+        <span class="cta-color-bar" style="background:var(--highlight-blue)"></span>
+        <span class="cta-color-bar" style="background:var(--highlight-pink)"></span>
+        <span class="cta-color-bar" style="background:var(--highlight-orange)"></span>
+      </div>
+      <h2>Start highlighting today</h2>
+      <p>Free. No sign-up required to get started.</p>
+      <a href="https://chromewebstore.google.com" class="btn-primary">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 12 15 18 9"/>
+        </svg>
+        Add to Chrome &mdash; it's free
+      </a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container">
+      <div class="footer-left">
+        &copy; 2025 WEBGALPI. All rights reserved.
+      </div>
+      <ul class="footer-links">
+        <li><a href="privacy.html">Privacy Policy</a></li>
+        <li><a href="mailto:contact@whale-lab.com">Contact</a></li>
+        <li><a href="https://github.com/leemyongkun" target="_blank" rel="noopener">GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script>
+    // Nav scroll effect
+    const nav = document.getElementById("nav");
+    window.addEventListener("scroll", () => {
+      nav.classList.toggle("scrolled", window.scrollY > 20);
+    });
+
+    // Scroll reveal
+    const reveals = document.querySelectorAll(".reveal");
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => {
+            entry.target.classList.add("visible");
+          }, i * 80);
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+
+    reveals.forEach(el => observer.observe(el));
+  </script>
+
+</body>
+</html>

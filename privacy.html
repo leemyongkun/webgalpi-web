@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Policy - WEBGALPI</title>
+  <meta name="description" content="Privacy Policy for WEBGALPI Chrome Extension">
+  <link rel="canonical" href="https://webgalpi.whale-lab.com/privacy.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #0f0f0f;
+      --paper: #faf9f6;
+      --cream: #f3f1eb;
+      --highlight-yellow: #ffe066;
+      --accent: #e85d2a;
+      --muted: #8a8780;
+      --border: #e0ded8;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: "DM Sans", sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.025;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 256px 256px;
+    }
+
+    a { color: var(--accent); }
+    a:hover { text-decoration: none; }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 18px 0;
+      background: rgba(250, 249, 246, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    nav .container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      font-family: "Instrument Serif", serif;
+      font-size: 1.5rem;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      text-decoration: none;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--highlight-yellow);
+      box-shadow: 0 0 0 3px rgba(255, 224, 102, 0.3);
+    }
+
+    .back-link {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .back-link:hover { color: var(--ink); }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 clamp(20px, 5vw, 60px);
+    }
+
+    /* CONTENT */
+    .privacy-header {
+      padding-top: 140px;
+      padding-bottom: 48px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 48px;
+    }
+
+    .privacy-header h1 {
+      font-family: "Instrument Serif", serif;
+      font-weight: 400;
+      font-size: clamp(2.2rem, 5vw, 3.4rem);
+      letter-spacing: -0.025em;
+      line-height: 1.12;
+      margin-bottom: 16px;
+    }
+
+    .privacy-header .meta {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .privacy-content {
+      max-width: 720px;
+      padding-bottom: 100px;
+    }
+
+    .privacy-content h2 {
+      font-size: 1.3rem;
+      font-weight: 600;
+      margin-top: 48px;
+      margin-bottom: 16px;
+      letter-spacing: -0.01em;
+    }
+
+    .privacy-content h2:first-child {
+      margin-top: 0;
+    }
+
+    .privacy-content p {
+      font-size: 0.95rem;
+      color: #444;
+      margin-bottom: 16px;
+      line-height: 1.75;
+    }
+
+    .privacy-content ul {
+      margin: 0 0 16px 24px;
+      font-size: 0.95rem;
+      color: #444;
+    }
+
+    .privacy-content ul li {
+      margin-bottom: 8px;
+      line-height: 1.7;
+    }
+
+    .privacy-content .highlight-box {
+      background: var(--cream);
+      border-left: 3px solid var(--highlight-yellow);
+      padding: 16px 20px;
+      border-radius: 0 10px 10px 0;
+      margin: 24px 0;
+      font-size: 0.92rem;
+      color: #555;
+    }
+
+    .privacy-content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0 24px;
+      font-size: 0.9rem;
+    }
+
+    .privacy-content th, .privacy-content td {
+      text-align: left;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .privacy-content th {
+      font-weight: 600;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      background: var(--cream);
+    }
+
+    .privacy-content td {
+      color: #444;
+    }
+
+    /* FOOTER */
+    footer {
+      padding: 40px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    footer .container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .footer-left {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 24px;
+      list-style: none;
+    }
+
+    .footer-links a {
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .footer-links a:hover { color: var(--ink); }
+
+    @media (max-width: 600px) {
+      .privacy-content table {
+        font-size: 0.82rem;
+      }
+      .privacy-content th, .privacy-content td {
+        padding: 10px 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="container">
+      <a href="/" class="logo">
+        <span class="logo-dot"></span>
+        WEBGALPI
+      </a>
+      <a href="/" class="back-link">&larr; Back to home</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="privacy-header">
+      <h1>Privacy Policy</h1>
+      <p class="meta">Last updated: April 2, 2026</p>
+    </div>
+
+    <div class="privacy-content">
+      <h2>Overview</h2>
+      <p>
+        WEBGALPI ("the Extension") is a Chrome browser extension that lets you highlight and bookmark text on web pages. We are committed to protecting your privacy and being transparent about how your data is handled.
+      </p>
+
+      <div class="highlight-box">
+        <strong>In short:</strong> Your highlights and bookmarks are stored locally on your device using Chrome's built-in storage. We do not sell, share, or monetize your personal data.
+      </div>
+
+      <h2>Data We Collect</h2>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Data type</th>
+            <th>Purpose</th>
+            <th>Stored where</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Highlighted text & position</td>
+            <td>Restore highlights on page revisit</td>
+            <td>Local (Chrome Storage)</td>
+          </tr>
+          <tr>
+            <td>Page URL & title</td>
+            <td>Organize bookmarks in dashboard</td>
+            <td>Local (Chrome Storage)</td>
+          </tr>
+          <tr>
+            <td>User memos / notes</td>
+            <td>Personal annotations on highlights</td>
+            <td>Local (Chrome Storage)</td>
+          </tr>
+          <tr>
+            <td>Email (if signed in)</td>
+            <td>Account identification & sync</td>
+            <td>Local + server</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>Data We Do NOT Collect</h2>
+      <ul>
+        <li>Browsing history or activity outside of pages you explicitly highlight</li>
+        <li>Passwords, financial information, or form data</li>
+        <li>Personal identifiers for advertising or tracking purposes</li>
+        <li>Data from pages you visit but do not interact with through the Extension</li>
+      </ul>
+
+      <h2>How Data Is Stored</h2>
+      <p>
+        All highlight data, bookmarks, and preferences are stored locally on your device using the <code>chrome.storage.local</code> API. If you sign in with an account, your data may also be synced to our server to enable cross-device access.
+      </p>
+      <p>
+        Server communication uses HTTPS encryption. Authentication is handled via JSON Web Tokens (JWT) with automatic token refresh.
+      </p>
+
+      <h2>Permissions</h2>
+      <p>The Extension requests the following browser permissions:</p>
+      <ul>
+        <li><strong>storage</strong> &mdash; Save highlights and settings locally</li>
+        <li><strong>activeTab / tabs</strong> &mdash; Access the current page to apply highlights</li>
+        <li><strong>contextMenus</strong> &mdash; Right-click menu for quick highlighting</li>
+        <li><strong>bookmarks</strong> &mdash; Read Chrome bookmarks for dashboard integration</li>
+        <li><strong>scripting</strong> &mdash; Inject the highlight script into web pages</li>
+        <li><strong>webNavigation</strong> &mdash; Detect page navigation for SPA support</li>
+        <li><strong>host_permissions (&lt;all_urls&gt;)</strong> &mdash; Required to run on any website you choose to highlight</li>
+      </ul>
+      <p>
+        These permissions are the minimum required for the Extension to function. We do not use these permissions to collect data beyond what is described above.
+      </p>
+
+      <h2>Third-Party Services</h2>
+      <p>
+        The Extension does not integrate with any third-party analytics, advertising, or tracking services. No data is shared with or sold to third parties.
+      </p>
+
+      <h2>Data Deletion</h2>
+      <p>
+        You can delete all locally stored data at any time by:
+      </p>
+      <ul>
+        <li>Removing individual highlights or sites through the dashboard</li>
+        <li>Uninstalling the Extension (all local data is automatically removed)</li>
+        <li>Clearing extension data from <code>chrome://settings</code></li>
+      </ul>
+      <p>
+        If you have a synced account and wish to delete server-side data, please contact us at the email below.
+      </p>
+
+      <h2>Children's Privacy</h2>
+      <p>
+        The Extension is not directed at children under the age of 13. We do not knowingly collect personal information from children.
+      </p>
+
+      <h2>Changes to This Policy</h2>
+      <p>
+        We may update this Privacy Policy from time to time. Changes will be reflected on this page with an updated "Last updated" date. Continued use of the Extension after changes constitutes acceptance of the revised policy.
+      </p>
+
+      <h2>Contact</h2>
+      <p>
+        If you have questions or concerns about this Privacy Policy or your data, please reach out:
+      </p>
+      <p>
+        <a href="mailto:contact@whale-lab.com">contact@whale-lab.com</a>
+      </p>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-left">
+        &copy; 2025 WEBGALPI. All rights reserved.
+      </div>
+      <ul class="footer-links">
+        <li><a href="/">Home</a></li>
+        <li><a href="mailto:contact@whale-lab.com">Contact</a></li>
+        <li><a href="https://github.com/leemyongkun" target="_blank" rel="noopener">GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+
+</body>
+</html>
