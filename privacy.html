@@ -8,196 +8,273 @@
   <link rel="canonical" href="https://webgalpi.whale-lab.com/privacy.html">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
   <style>
     :root {
-      --ink: #0f0f0f;
-      --paper: #faf9f6;
-      --cream: #f3f1eb;
-      --highlight-yellow: #ffe066;
-      --accent: #e85d2a;
-      --muted: #8a8780;
-      --border: #e0ded8;
+      --bg: #ffffff;
+      --bg-secondary: #f9fafb;
+      --bg-tertiary: #f3f4f6;
+      --text-primary: #111827;
+      --text-secondary: #4b5563;
+      --text-muted: #9ca3af;
+      --border: #e5e7eb;
+      --border-light: #f3f4f6;
+      --violet-50: #f5f3ff;
+      --violet-100: #ede9fe;
+      --violet-200: #ddd6fe;
+      --violet-500: #8470FF;
+      --violet-600: #7c3aed;
+      --radius: 12px;
+      --shadow-sm: 0 1px 2px 0 rgba(0,0,0,0.05);
+    }
+
+    html.dark {
+      --bg: #1f2937;
+      --bg-secondary: #111827;
+      --bg-tertiary: #374151;
+      --text-primary: #f9fafb;
+      --text-secondary: #d1d5db;
+      --text-muted: #6b7280;
+      --border: rgba(55, 65, 81, 0.6);
+      --border-light: rgba(55, 65, 81, 0.3);
+      --violet-50: rgba(132, 112, 255, 0.08);
+      --violet-100: rgba(132, 112, 255, 0.12);
+      --shadow-sm: 0 1px 2px 0 rgba(0,0,0,0.3);
     }
 
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-
     html { scroll-behavior: smooth; }
 
     body {
-      font-family: "DM Sans", sans-serif;
-      background: var(--paper);
-      color: var(--ink);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
       line-height: 1.7;
       -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      font-size: 0.875rem;
+      transition: background 0.3s, color 0.3s;
     }
 
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 9999;
-      opacity: 0.025;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-      background-size: 256px 256px;
-    }
-
-    a { color: var(--accent); }
-    a:hover { text-decoration: none; }
+    a { color: var(--violet-500); text-decoration: none; }
+    a:hover { text-decoration: underline; }
 
     /* NAV */
     nav {
       position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
+      top: 0; left: 0; right: 0;
       z-index: 100;
-      padding: 18px 0;
-      background: rgba(250, 249, 246, 0.85);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      height: 64px;
+      display: flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
+      transition: background 0.3s;
     }
+
+    html.dark nav { background: rgba(31, 41, 55, 0.8); }
 
     nav .container {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      width: 100%;
     }
 
     .logo {
       font-family: "Instrument Serif", serif;
-      font-size: 1.5rem;
+      font-size: 1.375rem;
       font-weight: 400;
       letter-spacing: -0.02em;
-      text-decoration: none;
-      color: var(--ink);
       display: flex;
       align-items: center;
       gap: 10px;
+      color: var(--text-primary);
     }
 
     .logo-dot {
       width: 10px;
       height: 10px;
       border-radius: 50%;
-      background: var(--highlight-yellow);
-      box-shadow: 0 0 0 3px rgba(255, 224, 102, 0.3);
+      background: var(--violet-500);
+      box-shadow: 0 0 0 3px rgba(132, 112, 255, 0.2);
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
     }
 
     .back-link {
-      font-size: 0.9rem;
+      font-size: 0.8125rem;
       font-weight: 500;
-      color: var(--muted);
-      text-decoration: none;
+      color: var(--text-muted);
       transition: color 0.2s;
     }
 
-    .back-link:hover { color: var(--ink); }
+    .back-link:hover { color: var(--text-primary); text-decoration: none; }
+
+    .btn-theme {
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
+    }
+
+    .btn-theme:hover { background: var(--bg-tertiary); color: var(--text-primary); }
+    .btn-theme svg { width: 18px; height: 18px; }
+    .btn-theme .icon-moon { display: block; }
+    .btn-theme .icon-sun { display: none; }
+    html.dark .btn-theme .icon-moon { display: none; }
+    html.dark .btn-theme .icon-sun { display: block; }
+
+    .lang-switch {
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .lang-btn {
+      padding: 6px 10px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      line-height: 1;
+    }
+
+    .lang-btn:not(:last-child) { border-right: 1px solid var(--border); }
+    .lang-btn.active { background: var(--violet-500); color: white; }
+    .lang-btn:hover:not(.active) { background: var(--bg-tertiary); color: var(--text-primary); }
 
     .container {
-      max-width: 1200px;
+      max-width: 1152px;
       margin: 0 auto;
-      padding: 0 clamp(20px, 5vw, 60px);
+      padding: 0 1rem;
     }
+
+    @media (min-width: 640px) { .container { padding: 0 1.5rem; } }
+    @media (min-width: 1024px) { .container { padding: 0 2rem; } }
 
     /* CONTENT */
     .privacy-header {
-      padding-top: 140px;
-      padding-bottom: 48px;
+      padding-top: 104px;
+      padding-bottom: 2rem;
       border-bottom: 1px solid var(--border);
-      margin-bottom: 48px;
+      margin-bottom: 2.5rem;
     }
 
     .privacy-header h1 {
       font-family: "Instrument Serif", serif;
       font-weight: 400;
-      font-size: clamp(2.2rem, 5vw, 3.4rem);
+      font-size: clamp(2rem, 4.5vw, 2.75rem);
       letter-spacing: -0.025em;
       line-height: 1.12;
-      margin-bottom: 16px;
+      margin-bottom: 0.75rem;
     }
 
     .privacy-header .meta {
-      font-size: 0.9rem;
-      color: var(--muted);
+      font-size: 0.8125rem;
+      color: var(--text-muted);
     }
 
     .privacy-content {
-      max-width: 720px;
-      padding-bottom: 100px;
+      max-width: 680px;
+      padding-bottom: 4rem;
     }
 
     .privacy-content h2 {
-      font-size: 1.3rem;
+      font-size: 1.125rem;
       font-weight: 600;
-      margin-top: 48px;
-      margin-bottom: 16px;
+      margin-top: 2.5rem;
+      margin-bottom: 0.75rem;
       letter-spacing: -0.01em;
     }
 
-    .privacy-content h2:first-child {
-      margin-top: 0;
-    }
+    .privacy-content h2:first-child { margin-top: 0; }
 
     .privacy-content p {
-      font-size: 0.95rem;
-      color: #444;
-      margin-bottom: 16px;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      margin-bottom: 1rem;
       line-height: 1.75;
     }
 
+    .privacy-content code {
+      font-size: 0.8125rem;
+      background: var(--bg-tertiary);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: "SF Mono", "Fira Code", monospace;
+    }
+
     .privacy-content ul {
-      margin: 0 0 16px 24px;
-      font-size: 0.95rem;
-      color: #444;
+      margin: 0 0 1rem 1.25rem;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
     }
 
     .privacy-content ul li {
-      margin-bottom: 8px;
+      margin-bottom: 0.5rem;
       line-height: 1.7;
     }
 
     .privacy-content .highlight-box {
-      background: var(--cream);
-      border-left: 3px solid var(--highlight-yellow);
-      padding: 16px 20px;
-      border-radius: 0 10px 10px 0;
-      margin: 24px 0;
-      font-size: 0.92rem;
-      color: #555;
+      background: var(--violet-50);
+      border-left: 3px solid var(--violet-500);
+      padding: 1rem 1.25rem;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 1.5rem 0;
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
     }
 
     .privacy-content table {
       width: 100%;
       border-collapse: collapse;
-      margin: 16px 0 24px;
-      font-size: 0.9rem;
+      margin: 1rem 0 1.5rem;
+      font-size: 0.8125rem;
     }
 
     .privacy-content th, .privacy-content td {
       text-align: left;
-      padding: 12px 16px;
+      padding: 0.75rem 1rem;
       border-bottom: 1px solid var(--border);
     }
 
     .privacy-content th {
       font-weight: 600;
-      font-size: 0.82rem;
+      font-size: 0.75rem;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      color: var(--muted);
-      background: var(--cream);
+      color: var(--text-muted);
+      background: var(--bg-secondary);
     }
 
     .privacy-content td {
-      color: #444;
+      color: var(--text-secondary);
     }
 
     /* FOOTER */
     footer {
-      padding: 40px 0;
+      padding: 2rem 0;
       border-top: 1px solid var(--border);
     }
 
@@ -206,36 +283,32 @@
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 16px;
+      gap: 1rem;
     }
 
     .footer-left {
-      font-size: 0.85rem;
-      color: var(--muted);
+      font-size: 0.8125rem;
+      color: var(--text-muted);
     }
 
     .footer-links {
       display: flex;
-      gap: 24px;
+      gap: 1.5rem;
       list-style: none;
     }
 
     .footer-links a {
-      font-size: 0.85rem;
-      color: var(--muted);
-      text-decoration: none;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
       transition: color 0.2s;
     }
 
-    .footer-links a:hover { color: var(--ink); }
+    .footer-links a:hover { color: var(--text-primary); text-decoration: none; }
 
-    @media (max-width: 600px) {
-      .privacy-content table {
-        font-size: 0.82rem;
-      }
-      .privacy-content th, .privacy-content td {
-        padding: 10px 10px;
-      }
+    @media (max-width: 640px) {
+      .privacy-content table { font-size: 0.75rem; }
+      .privacy-content th, .privacy-content td { padding: 0.625rem 0.625rem; }
+      .lang-switch { display: none; }
     }
   </style>
 </head>
@@ -247,141 +320,166 @@
         <span class="logo-dot"></span>
         WEBGALPI
       </a>
-      <a href="/" class="back-link">&larr; Back to home</a>
+      <div class="nav-right">
+        <div class="lang-switch">
+          <button class="lang-btn" data-lang="en" onclick="applyLang('en')">EN</button>
+          <button class="lang-btn" data-lang="ko" onclick="applyLang('ko')">KO</button>
+          <button class="lang-btn" data-lang="ja" onclick="applyLang('ja')">JA</button>
+        </div>
+        <button class="btn-theme" onclick="toggleTheme()" aria-label="Toggle theme">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+        <a href="/" class="back-link" data-i18n="privacy.back">&larr; Back to home</a>
+      </div>
     </div>
   </nav>
 
   <main class="container">
     <div class="privacy-header">
-      <h1>Privacy Policy</h1>
-      <p class="meta">Last updated: April 2, 2026</p>
+      <h1 data-i18n="privacy.title">Privacy Policy</h1>
+      <p class="meta" data-i18n="privacy.updated">Last updated: April 2, 2026</p>
     </div>
 
     <div class="privacy-content">
-      <h2>Overview</h2>
-      <p>
+      <h2 data-i18n="privacy.overview.title">Overview</h2>
+      <p data-i18n="privacy.overview.p">
         WEBGALPI ("the Extension") is a Chrome browser extension that lets you highlight and bookmark text on web pages. We are committed to protecting your privacy and being transparent about how your data is handled.
       </p>
 
-      <div class="highlight-box">
+      <div class="highlight-box" data-i18n="privacy.short">
         <strong>In short:</strong> Your highlights and bookmarks are stored locally on your device using Chrome's built-in storage. We do not sell, share, or monetize your personal data.
       </div>
 
-      <h2>Data We Collect</h2>
+      <h2 data-i18n="privacy.collect.title">Data We Collect</h2>
 
       <table>
         <thead>
           <tr>
-            <th>Data type</th>
-            <th>Purpose</th>
-            <th>Stored where</th>
+            <th data-i18n="privacy.th.type">Data type</th>
+            <th data-i18n="privacy.th.purpose">Purpose</th>
+            <th data-i18n="privacy.th.stored">Stored where</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td>Highlighted text & position</td>
-            <td>Restore highlights on page revisit</td>
-            <td>Local (Chrome Storage)</td>
+            <td data-i18n="privacy.td.hl">Highlighted text & position</td>
+            <td data-i18n="privacy.td.hl.purpose">Restore highlights on page revisit</td>
+            <td data-i18n="privacy.td.hl.stored">Local (Chrome Storage)</td>
           </tr>
           <tr>
-            <td>Page URL & title</td>
-            <td>Organize bookmarks in dashboard</td>
-            <td>Local (Chrome Storage)</td>
+            <td data-i18n="privacy.td.url">Page URL & title</td>
+            <td data-i18n="privacy.td.url.purpose">Organize bookmarks in dashboard</td>
+            <td data-i18n="privacy.td.url.stored">Local (Chrome Storage)</td>
           </tr>
           <tr>
-            <td>User memos / notes</td>
-            <td>Personal annotations on highlights</td>
-            <td>Local (Chrome Storage)</td>
+            <td data-i18n="privacy.td.memo">User memos / notes</td>
+            <td data-i18n="privacy.td.memo.purpose">Personal annotations on highlights</td>
+            <td data-i18n="privacy.td.memo.stored">Local (Chrome Storage)</td>
           </tr>
           <tr>
-            <td>Email (if signed in)</td>
-            <td>Account identification & sync</td>
-            <td>Local + server</td>
+            <td data-i18n="privacy.td.email">Email (if signed in)</td>
+            <td data-i18n="privacy.td.email.purpose">Account identification & sync</td>
+            <td data-i18n="privacy.td.email.stored">Local + server</td>
           </tr>
         </tbody>
       </table>
 
-      <h2>Data We Do NOT Collect</h2>
+      <h2 data-i18n="privacy.notcollect.title">Data We Do NOT Collect</h2>
       <ul>
-        <li>Browsing history or activity outside of pages you explicitly highlight</li>
-        <li>Passwords, financial information, or form data</li>
-        <li>Personal identifiers for advertising or tracking purposes</li>
-        <li>Data from pages you visit but do not interact with through the Extension</li>
+        <li data-i18n="privacy.notcollect.1">Browsing history or activity outside of pages you explicitly highlight</li>
+        <li data-i18n="privacy.notcollect.2">Passwords, financial information, or form data</li>
+        <li data-i18n="privacy.notcollect.3">Personal identifiers for advertising or tracking purposes</li>
+        <li data-i18n="privacy.notcollect.4">Data from pages you visit but do not interact with through the Extension</li>
       </ul>
 
-      <h2>How Data Is Stored</h2>
-      <p>
+      <h2 data-i18n="privacy.storage.title">How Data Is Stored</h2>
+      <p data-i18n="privacy.storage.p1">
         All highlight data, bookmarks, and preferences are stored locally on your device using the <code>chrome.storage.local</code> API. If you sign in with an account, your data may also be synced to our server to enable cross-device access.
       </p>
-      <p>
+      <p data-i18n="privacy.storage.p2">
         Server communication uses HTTPS encryption. Authentication is handled via JSON Web Tokens (JWT) with automatic token refresh.
       </p>
 
-      <h2>Permissions</h2>
-      <p>The Extension requests the following browser permissions:</p>
+      <h2 data-i18n="privacy.perms.title">Permissions</h2>
+      <p data-i18n="privacy.perms.intro">The Extension requests the following browser permissions:</p>
       <ul>
-        <li><strong>storage</strong> &mdash; Save highlights and settings locally</li>
-        <li><strong>activeTab / tabs</strong> &mdash; Access the current page to apply highlights</li>
-        <li><strong>contextMenus</strong> &mdash; Right-click menu for quick highlighting</li>
-        <li><strong>bookmarks</strong> &mdash; Read Chrome bookmarks for dashboard integration</li>
-        <li><strong>scripting</strong> &mdash; Inject the highlight script into web pages</li>
-        <li><strong>webNavigation</strong> &mdash; Detect page navigation for SPA support</li>
-        <li><strong>host_permissions (&lt;all_urls&gt;)</strong> &mdash; Required to run on any website you choose to highlight</li>
+        <li data-i18n="privacy.perm.storage"><strong>storage</strong> &mdash; Save highlights and settings locally</li>
+        <li data-i18n="privacy.perm.tabs"><strong>activeTab / tabs</strong> &mdash; Access the current page to apply highlights</li>
+        <li data-i18n="privacy.perm.ctx"><strong>contextMenus</strong> &mdash; Right-click menu for quick highlighting</li>
+        <li data-i18n="privacy.perm.bm"><strong>bookmarks</strong> &mdash; Read Chrome bookmarks for dashboard integration</li>
+        <li data-i18n="privacy.perm.script"><strong>scripting</strong> &mdash; Inject the highlight script into web pages</li>
+        <li data-i18n="privacy.perm.nav"><strong>webNavigation</strong> &mdash; Detect page navigation for SPA support</li>
+        <li data-i18n="privacy.perm.host"><strong>host_permissions (&lt;all_urls&gt;)</strong> &mdash; Required to run on any website you choose to highlight</li>
       </ul>
-      <p>
+      <p data-i18n="privacy.perms.note">
         These permissions are the minimum required for the Extension to function. We do not use these permissions to collect data beyond what is described above.
       </p>
 
-      <h2>Third-Party Services</h2>
-      <p>
+      <h2 data-i18n="privacy.third.title">Third-Party Services</h2>
+      <p data-i18n="privacy.third.p">
         The Extension does not integrate with any third-party analytics, advertising, or tracking services. No data is shared with or sold to third parties.
       </p>
 
-      <h2>Data Deletion</h2>
-      <p>
-        You can delete all locally stored data at any time by:
-      </p>
+      <h2 data-i18n="privacy.delete.title">Data Deletion</h2>
+      <p data-i18n="privacy.delete.intro">You can delete all locally stored data at any time by:</p>
       <ul>
-        <li>Removing individual highlights or sites through the dashboard</li>
-        <li>Uninstalling the Extension (all local data is automatically removed)</li>
-        <li>Clearing extension data from <code>chrome://settings</code></li>
+        <li data-i18n="privacy.delete.1">Removing individual highlights or sites through the dashboard</li>
+        <li data-i18n="privacy.delete.2">Uninstalling the Extension (all local data is automatically removed)</li>
+        <li data-i18n="privacy.delete.3">Clearing extension data from <code>chrome://settings</code></li>
       </ul>
-      <p>
+      <p data-i18n="privacy.delete.note">
         If you have a synced account and wish to delete server-side data, please contact us at the email below.
       </p>
 
-      <h2>Children's Privacy</h2>
-      <p>
+      <h2 data-i18n="privacy.children.title">Children's Privacy</h2>
+      <p data-i18n="privacy.children.p">
         The Extension is not directed at children under the age of 13. We do not knowingly collect personal information from children.
       </p>
 
-      <h2>Changes to This Policy</h2>
-      <p>
+      <h2 data-i18n="privacy.changes.title">Changes to This Policy</h2>
+      <p data-i18n="privacy.changes.p">
         We may update this Privacy Policy from time to time. Changes will be reflected on this page with an updated "Last updated" date. Continued use of the Extension after changes constitutes acceptance of the revised policy.
       </p>
 
-      <h2>Contact</h2>
-      <p>
+      <h2 data-i18n="privacy.contact.title">Contact</h2>
+      <p data-i18n="privacy.contact.p">
         If you have questions or concerns about this Privacy Policy or your data, please reach out:
       </p>
       <p>
-        <a href="mailto:contact@whale-lab.com">contact@whale-lab.com</a>
+        <a href="mailto:kkuni.bear@gmail.com">kkuni.bear@gmail.com</a>
       </p>
     </div>
   </main>
 
   <footer>
     <div class="container">
-      <div class="footer-left">
+      <div class="footer-left" data-i18n="footer.copy">
         &copy; 2025 WEBGALPI. All rights reserved.
       </div>
       <ul class="footer-links">
-        <li><a href="/">Home</a></li>
-        <li><a href="mailto:contact@whale-lab.com">Contact</a></li>
+        <li><a href="/" data-i18n="footer.home">Home</a></li>
+        <li><a href="mailto:kkuni.bear@gmail.com" data-i18n="footer.contact">Contact</a></li>
         <li><a href="https://github.com/leemyongkun" target="_blank" rel="noopener">GitHub</a></li>
       </ul>
     </div>
   </footer>
+
+  <script src="i18n.js"></script>
+  <script>
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle("dark");
+      localStorage.setItem("wg-theme", isDark ? "dark" : "light");
+    }
+
+    (function initTheme() {
+      const saved = localStorage.getItem("wg-theme");
+      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      if (saved === "dark" || (!saved && prefersDark)) {
+        document.documentElement.classList.add("dark");
+      }
+    })();
+  </script>
 
 </body>
 </html>
